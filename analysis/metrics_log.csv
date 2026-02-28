@@ -1,0 +1,1 @@
+step_name,timestamp,users_raw,users_final,events_raw,exposures_raw,exposures_deduped_pct,invalid_exposure_pct,excluded_incomplete_window_pct,adoption_rate,retention_adopters,retention_nonadopters,raw_lift_pp,ipw_lift_pp,expansion_lift_pp,sql_runtime_s,py_runtime_s,notes
