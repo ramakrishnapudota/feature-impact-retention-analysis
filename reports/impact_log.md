@@ -18,7 +18,7 @@ Each step should capture:
 ---
 
 ## Step 0 — Environment + Repo + Postgres + Empty Tables
-**Date:** 2026-02-27  
+**Date:** 2026-02-10  
 **Goal:** Establish local dev environment and create empty raw tables.
 
 ### Completed
@@ -47,21 +47,55 @@ Each step should capture:
 
 ---
 
-## Step 1 — Synthetic Data Generation + Load (placeholder)
-**Date:** TBD  
-**Goal:** Generate 100K+ users and 1M+ events with realistic messiness; load into Postgres.
-
-### Planned QA Checks
-- Row counts meet scale targets
-- Expected missingness (plan_type ~2–3%)
-- Duplicate exposure rate (~5%)
-- Invalid exposure rates (pre-signup 1–2%, post-churn edge cases)
-- Heavy-tail activity present (outliers)
-- Recent signups excluded later by 30-day censoring rule
-
----
-
 ## Step 2 — SQL Cohorts + User-Level Mart (placeholder)
 ## Step 3 — Python QA Gate + IPW Estimation (placeholder)
 ## Step 4 — Robustness + Segments + Placebo (placeholder)
+
+---
+
+## Step 1 — Synthetic Data Generation + Load
+**Date:** 2026-02-12  
+**Goal:** Generate realistic, biased SaaS dataset with structured messiness and load into Postgres.
+
+### Data Generation Summary
+- Users: 120,000
+- Events: 1,501,924
+- Exposure rows: 9,792
+- Exposed users: 8,886
+- Signup window: 180 days
+- as_of_date (locked definition via max event timestamp): 2026-02-27
+
+### Injected Data Realities
+- Missing plan_type: 2.48%
+- Duplicate exposure users: 5.04%
+- Exposure before signup: 1.49%
+- Staggered rollout (time-varying exposure probability)
+- Engagement-driven exposure targeting
+- Engagement-driven adoption probability
+- Upgrade probability boosted by exposure + adoption
+- Heavy-tail activity distribution (lognormal engagement)
+
+### Critical Bug Discovered & Fixed
+Issue:
+- Future-dated events beyond as_of_date due to forced adoption event window.
+
+Resolution:
+- Capped exposure_date at as_of_date.
+- Capped forced adoption event timestamp at as_of_date 23:59:59.
+- Regenerated dataset and reloaded.
+- Verified max(event_timestamp)::date = 2026-02-27.
+
+### Validation
+- All tables successfully reloaded via COPY.
+- Foreign key integrity maintained.
+- Counts consistent between CSV and Postgres.
+
+### Risks / Notes
+- Exposure probability is moderately low (~7.4% of users exposed); will validate treatment balance in Step 2.
+- Right-censoring exclusion expected ~15% (to validate during cohort construction).
+- True causal lift embedded (~3–6pp retention); IPW should partially attenuate raw lift.
+
+### Outcome
+- ✅ Step 1 complete.
+- Dataset ready for SQL cleaning + cohort construction.
 
