@@ -99,3 +99,59 @@ Resolution:
 - ✅ Step 1 complete.
 - Dataset ready for SQL cleaning + cohort construction.
 
+
+---
+
+## Step 2 — SQL Cleaning + Cohort Construction + User-Level Mart
+**Date:** 2026-02-15  
+**Goal:** Implement locked exposure validity + anchor-date logic; construct 30-day outcomes and a one-row-per-user analysis mart.
+
+### Key Transformations (SQL)
+- Built `v_feature_exposure_clean`:
+  - Invalid exposures removed:
+    - exposure_date < signup_date
+    - exposure_date > churn_date (if churn exists)
+  - Deduplicated to earliest valid exposure per user (guaranteed 1 row/user using DISTINCT ON)
+- Built `v_user_anchor`:
+  - anchor_date = earliest valid exposure_date else signup_date
+  - as_of_date derived from events (max event_timestamp)::date = 2026-02-27
+  - eligible_30d_window enforced (anchor_date <= as_of_date - 30 days)
+- Built outcome flags:
+  - `v_retention_30d` (qualifying event in [anchor_date+1, anchor_date+30])
+  - `v_adoption` (automation_create in [exposure_date_clean, exposure_date_clean+14])
+  - `v_upgrade_30d` (upgrade_date in [anchor_date, anchor_date+30] AND plan increases)
+- Built final mart:
+  - `mart_user_feature_impact` (120,000 rows; 1 row/user)
+  - Included behavioral covariate: `event_count_pre_anchor` (pre-treatment activity proxy)
+
+### Row Counts / Cleaning Deltas
+- users_total: 120,000
+- exposure_rows_raw: 9,792
+- exposure_rows_invalid: 605 (6.18% of exposure rows invalid)
+- exposed_users_raw: 8,886
+- exposed_users_clean (earliest valid): 8,409
+- eligible_30d_window users: 96,269
+- excluded_incomplete_window_pct: 19.78%
+
+### Quick Signal Check (Correlation, not causal)
+Eligible users only:
+- Retention (30d):
+  - Not exposed: 89.64%
+  - Exposed: 94.98%
+  - Raw lift: +5.34 pp
+- Upgrade (30d):
+  - Not exposed: 2.97%
+  - Exposed: 2.46%
+  - Raw delta: -0.51 pp
+
+### Performance / Engineering Notes
+- Rewrote retention logic from correlated EXISTS to set-based aggregation to avoid repeated scans on ~1.5M events.
+
+### Risks / Notes
+- Upgrade baseline plan inferred from signup plan (plan_type) with NULL treated as 'Pro'; limitations to be documented.
+- Exposure targeting produces strong selection bias by design; Step 4 IPW should reduce imbalance and adjust lift estimates.
+
+### Outcome
+- ✅ Step 2 complete.
+- Mart is ready for Python QA gate + IPW analysis.
+
