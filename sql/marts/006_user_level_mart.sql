@@ -42,7 +42,7 @@ SELECT
   b.acquisition_channel,
   b.baseline_plan,
   COALESCE(p.event_count_pre_anchor, 0) AS event_count_pre_anchor,
-  r.retained_30d,
+  COALESCE(r.retained_30d, 0) AS retained_30d,
   ad.adopted,
   u30.upgraded_30d
 FROM base b

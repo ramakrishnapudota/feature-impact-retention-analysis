@@ -155,3 +155,69 @@ Eligible users only:
 - ✅ Step 2 complete.
 - Mart is ready for Python QA gate + IPW analysis.
 
+
+---
+
+## STEP 3 — Python QA Gate + Raw Effect Summary  
+**Date:** 2026-02-17  
+**Owner:** Product Analytics  
+
+### Objective
+Validate SQL mart integrity prior to causal modeling and quantify raw (unadjusted) exposure effects.
+
+### Work Completed
+
+**1. Export**
+- Exported `mart_user_feature_impact` to:
+  - `data/exports/mart_user_feature_impact.csv`
+- File size: ~7.4MB  
+- Rows: 120,000 users (1 per user)
+
+**2. Python QA Gate**
+- Implemented: `analysis/data_validation.py`
+- Output: `reports/data_validation_report.md`
+- Validations:
+  - Schema integrity
+  - 1 row per user constraint
+  - Null audits
+  - Flag domain checks (0/1 enforcement)
+  - Anchor date logic sanity
+  - Distribution summaries
+
+**Issue Identified**
+- `retained_30d` was NULL for ineligible users  
+- Root cause: left join behavior in mart
+
+**Fix Applied**
+- Updated mart to `COALESCE(retained_30d, 0)`
+- Re-exported mart
+- QA re-run → PASS
+
+**QA Status:** ✅ Passed
+
+---
+
+### Raw Effect Snapshot (Eligible Users Only)
+
+- Eligible Users (full 30-day window): 96,269
+- Raw Retention (Not Exposed): 89.64%
+- Raw Retention (Exposed): 94.98%
+- Raw Retention Lift: **+5.34 pp**
+
+- Raw Upgrade Delta: **-0.51 pp**
+
+### Segment-Level Raw Retention Lift (pp)
+- SMB: +5.46
+- Mid-Market: +4.88
+- Enterprise: +5.30
+
+---
+
+### Interpretation (Pre-Causal Adjustment)
+
+Observed lift likely inflated due to:
+- Targeted rollout (power users overrepresented)
+- Higher baseline engagement in exposed cohort
+
+Causal inference required before rollout recommendation.
+
