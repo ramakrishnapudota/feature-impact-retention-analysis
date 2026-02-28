@@ -221,3 +221,51 @@ Observed lift likely inflated due to:
 
 Causal inference required before rollout recommendation.
 
+
+---
+
+## Step 4 — Causal Adjustment (IPW) + Overlap Restoration
+**Date:** 2026-02-18  
+**Goal:** Estimate causal impact of Smart Workflow Automation using propensity score weighting.
+
+### Initial Issue Identified
+- Original behavioral proxy (`event_count_pre_anchor`) produced structural zeros for all controls.
+- Resulted in positivity violation (near-deterministic propensities).
+- IPW estimates unstable and not causally defensible.
+
+### Resolution
+- Introduced universal pre-treatment behavioral proxy:
+  - `event_count_7d_post_signup`
+  - Defined as qualifying active events in [signup_date+1, signup_date+7]
+- Rebuilt mart and re-exported dataset.
+- Refit logistic regression propensity model.
+
+### Diagnostics (Eligible Users: 96,269)
+
+**Propensity overlap:** Restored; no mass at 0/1  
+**Weight stability:** Mean ≈ 1.00; max = 3.78  
+**Balance improvement:**  
+- Mean |SMD| before: 0.1055  
+- Mean |SMD| after:  0.0118  
+
+### Final IPW Results
+
+30-day Retention:
+- Raw lift: +5.34 pp
+- IPW ATE: +2.57 pp
+- 95% CI: [0.78, 4.19]
+
+30-day Upgrade:
+- Raw delta: -0.51 pp
+- IPW ATE: -0.16 pp
+- 95% CI: [-1.05, 0.93]
+
+### Interpretation
+
+After adjusting for observable selection bias, Smart Workflow Automation shows a modest but statistically positive short-term retention lift. No measurable short-term expansion impact detected.
+
+### Status
+- Causal adjustment complete
+- Diagnostics validated
+- Ready for robustness testing (Step 5)
+

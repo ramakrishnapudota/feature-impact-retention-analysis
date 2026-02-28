@@ -29,6 +29,14 @@ pre_anchor_events AS (
    AND e.event_timestamp::date BETWEEN b.signup_date
                                    AND (b.anchor_date - INTERVAL '1 day')::date
   GROUP BY b.user_id
+),
+post_signup_7d_events AS (
+  SELECT
+    u.user_id,
+    COALESCE(a.event_count_7d_post_signup, 0) AS event_count_7d_post_signup
+  FROM base u
+  LEFT JOIN v_activity_7d_post_signup a
+    ON a.user_id = u.user_id
 )
 SELECT
   b.user_id,
@@ -42,11 +50,13 @@ SELECT
   b.acquisition_channel,
   b.baseline_plan,
   COALESCE(p.event_count_pre_anchor, 0) AS event_count_pre_anchor,
+  ps.event_count_7d_post_signup,
   COALESCE(r.retained_30d, 0) AS retained_30d,
   ad.adopted,
   u30.upgraded_30d
 FROM base b
 LEFT JOIN pre_anchor_events p ON p.user_id = b.user_id
+LEFT JOIN post_signup_7d_events ps ON ps.user_id = b.user_id
 LEFT JOIN v_retention_30d r ON r.user_id = b.user_id
 LEFT JOIN v_adoption ad ON ad.user_id = b.user_id
 LEFT JOIN v_upgrade_30d u30 ON u30.user_id = b.user_id;
