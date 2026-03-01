@@ -16,3 +16,5 @@ data/exports/*
 
 # Logs
 *.log
+analysis/ipw_analysis_legacy.py
+reports/ipw_summary.md
