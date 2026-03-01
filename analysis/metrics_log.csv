@@ -3,3 +3,4 @@ step_1_generate_and_load,2026-02-12T17:30:00-08:00,120000,120000,1501924,9792,,,
 step_2_sql_mart_build,2026-02-15T18:10:00-08:00,120000,96269,1501924,9792,5.37,6.18,19.78,, , ,5.34,, -0.51,,,"Built cleaned exposure, anchor logic, 30d outcomes, and final user-level mart."
 2026-02-17T16:40:00-08:00,step_3_python_qa_and_raw,120000,96269,1501924,9792,0.0150,,,5.34,,QA gate pass; raw summary generated; exports:data/exports/mart_user_feature_impact.csv; reports:data_validation_report.md|raw_analysis_summary.md
 2026-02-18T17:30:00-08:00,step_4_ipw_causal_adjustment,120000,96269,1501924,9792,,,,5.34,2.57,-0.16,,"IPW with restored overlap using event_count_7d_post_signup; mean|SMD| 0.1055→0.0118; retention CI [0.78,4.19]"
+2026-02-19T18:10:00-08:00,step_5_robustness_suite,120000,96269,1501924,9792,,,,5.34,2.00,,"placebo_lift_pp=4.50; added week2 behavioral proxy; residual confounding indicated by falsification test"

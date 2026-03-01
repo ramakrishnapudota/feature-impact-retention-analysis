@@ -269,3 +269,67 @@ After adjusting for observable selection bias, Smart Workflow Automation shows a
 - Diagnostics validated
 - Ready for robustness testing (Step 5)
 
+
+---
+
+## Step 5 — Robustness & Falsification Checks
+**Date:** 2026-02-19  
+**Goal:** Stress-test causal claims via additional behavioral controls and placebo testing.
+
+### Added Controls
+- Introduced second early behavioral proxy:
+  - `event_count_8_14_post_signup`
+- Updated propensity model to include:
+  - log(event_count_7d_post_signup)
+  - log(event_count_8_14_post_signup)
+
+### Updated Global IPW Results
+
+30-day Retention:
+- IPW ATE: +2.00 pp
+- 95% CI: [-0.05, 3.64]
+- Effect attenuated relative to earlier specification
+
+30-day Upgrade:
+- IPW ATE: -0.29 pp
+- Not statistically significant
+
+Balance:
+- Mean |SMD| improved from 0.1214 → 0.0148 (excellent covariate balance)
+
+---
+
+### Segment-Level Effects (IPW + Bootstrap)
+
+Retention Lift (pp, 95% CI):
+
+- Enterprise: +4.59 [1.63, 6.84]
+- Mid-Market: +3.11 [0.25, 5.39]
+- SMB: +1.70 [-0.89, 4.21]
+
+Retention impact appears concentrated in larger accounts.
+
+---
+
+### Placebo Exposure Test (Improved Design)
+
+Design:
+- Treated users: placebo_anchor = exposure_date_clean − 14 days
+- Controls: placebo_anchor = signup_date + 14 days
+
+Result:
+- Placebo Retention ATE: +4.50 pp
+
+Interpretation:
+- Non-zero placebo effect indicates residual confounding remains.
+- Early engagement trajectory differences not fully captured by observed covariates.
+- Observational IPW results should be interpreted as selection-adjusted associations, not definitive causal proof.
+
+---
+
+### Conclusion
+
+Evidence suggests Smart Workflow Automation is associated with improved short-term retention, particularly in Enterprise and Mid-Market segments.
+
+However, falsification testing indicates remaining unobserved confounding. Results are directionally informative but not sufficient for irreversible rollout decisions without experimental validation.
+
